@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        (
+          request.auth.token.email == "sksonali659@gmail.com" ||
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    match /users/{uid} {
+      allow get, list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(uid);
+    }
+
+    match /characters/{id} {
+      allow get, list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(id);
+    }
+
+    match /payments/{utr} {
+      allow get, list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(utr);
+    }
+
+    match /reports/{id} {
+      allow get, list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(id);
+    }
+
+    match /logs/{id} {
+      allow get, list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(id);
+    }
+
+    match /config/{docId} {
+      allow get, list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(docId);
+    }
+  }
+}

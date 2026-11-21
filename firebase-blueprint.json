@@ -1,0 +1,123 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User record in Kahani app",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 200 },
+        "avatar": { "type": "string", "maxLength": 500 },
+        "coins": { "type": "number" },
+        "streak": { "type": "number" },
+        "language": { "type": "string", "maxLength": 40 },
+        "gender": { "type": "string", "enum": ["male", "female", "unspecified"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "lastActive": { "type": "string", "format": "date-time" },
+        "banned": { "type": "boolean" },
+        "premiumUntil": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "coins", "streak", "banned"]
+    },
+    "Character": {
+      "title": "Character",
+      "description": "Story or character record",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 200 },
+        "genre": { "type": "string", "maxLength": 80 },
+        "language": { "type": "string", "maxLength": 40 },
+        "audience": { "type": "string", "enum": ["male", "female", "both"] },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "hidden": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "top50": { "type": "boolean" },
+        "creatorUid": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "rejectReason": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "status", "hidden", "featured", "top50"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "UPI payment record keyed by 12-digit UTR",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "planId": { "type": "string", "maxLength": 80 },
+        "planName": { "type": "string", "maxLength": 120 },
+        "amountInr": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "note": { "type": "string", "maxLength": 500 }
+      },
+      "required": ["amountInr", "status"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "User submitted abuse or content report",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string", "maxLength": 128 },
+        "targetType": { "type": "string", "enum": ["story", "character", "message"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "resolved"] }
+      },
+      "required": ["reporterUid", "targetType", "targetId", "reason", "status"]
+    },
+    "AdminLog": {
+      "title": "AdminLog",
+      "description": "Audit log entry for admin actions",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "maxLength": 120 },
+        "targetType": { "type": "string", "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 1000 },
+        "at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["action", "targetType", "targetId", "details", "at"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Global application control configuration at config/app",
+      "type": "object",
+      "properties": {
+        "subscriptionMode": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subscriptionMode"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": "User",
+      "description": "Application user records"
+    },
+    "/characters/{id}": {
+      "schema": "Character",
+      "description": "User stories and characters"
+    },
+    "/payments/{utr}": {
+      "schema": "Payment",
+      "description": "UPI payment submissions keyed by 12-digit UTR"
+    },
+    "/reports/{id}": {
+      "schema": "Report",
+      "description": "Content and message reports"
+    },
+    "/logs/{id}": {
+      "schema": "AdminLog",
+      "description": "Admin audit logs"
+    },
+    "/config/{docId}": {
+      "schema": "AppConfig",
+      "description": "Single app configuration document config/app"
+    }
+  }
+}
